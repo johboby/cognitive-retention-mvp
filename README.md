@@ -1,5 +1,9 @@
 # 回廊 · 认知留存训练器（MVP）
 
+**在线阅读**：[GitHub](https://github.com/johboby/cognitive-retention-mvp) ｜ [Gitee](https://gitee.com/deepcy/cognitive-retention-mvp) ｜ [GitCode](https://gitcode.com/a313136031/cognitive-retention-mvp)
+**详细文档**：[docs/index.md](docs/index.md) ｜ [Wiki](https://github.com/johboby/cognitive-retention-mvp/wiki)
+
+
 > 卖「撤回 AI 之后你还记得什么」，不卖「当下答对」。
 > 对应机会 8：抗依赖的学习脚手架 —— 延迟给答案 + 主动回忆训练器。
 
@@ -99,3 +103,17 @@ mvp.db            运行时自动生成
 ## 验证成立之后才做的事
 
 按摩擦强度做 A/B（`REVEAL_DELAY`、回忆形式：复述/预测/解释）、间隔重复调度、教师端知识点级留存热力图、企业内训的合规审计导出。**在此之前不加功能。**
+
+## 相关项目
+
+- [shuangxian-web-prototype](https://github.com/johboby/shuangxian-web-prototype) — 面向弱势场景的非视觉辅助双线原型
+- [decision-ledger-mvp](https://github.com/johboby/decision-ledger-mvp) — 规则版本化 + 例外申请流 + 可回放决策卡
+- [handoff-mvp](https://github.com/johboby/handoff-mvp) — 异常时刻的无损转人工编排层
+
+## 联系与交流
+
+- **公众号**：揽月界（企业介绍与产品动态）
+- **邮箱**：samhoclub@163.com
+- **微信**：cy321one
+- **博客**：https://johboby.github.io/lanyuejie-blog/
+- **问题反馈**：提交 [Issues](https://github.com/johboby/cognitive-retention-mvp/issues)，或通过邮箱/微信联系
