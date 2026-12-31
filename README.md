@@ -3,6 +3,8 @@
 **在线阅读**：[GitHub](https://github.com/johboby/cognitive-retention-mvp) ｜ [Gitee](https://gitee.com/deepcy/cognitive-retention-mvp) ｜ [GitCode](https://gitcode.com/a313136031/cognitive-retention-mvp)
 **详细文档**：[docs/index.md](docs/index.md)
 
+![GitHub](https://img.shields.io/badge/GitHub-johboby-181717?logo=github) ![Gitee](https://img.shields.io/badge/Gitee-deepcy-C71D23?logo=gitee) ![GitCode](https://img.shields.io/badge/GitCode-a313136031-0096FF) ![License](https://img.shields.io/badge/License-MIT-green)
+
 
 > 卖「撤回 AI 之后你还记得什么」，不卖「当下答对」。
 > 对应机会 8：抗依赖的学习脚手架 —— 延迟给答案 + 主动回忆训练器。
