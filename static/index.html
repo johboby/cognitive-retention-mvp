@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回廊 · 认知留存训练器 MVP</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#17212e;--muted:#667789;--line:#e3e9f0;
+--brand:#1668dc;--good:#0f9b6c;--warn:#d98613;--bad:#d64a4a;--ctrl:#7a8797}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif}
+a{color:var(--brand)}button{font-family:inherit;cursor:pointer}
+header{background:linear-gradient(120deg,#123a6b,#1668dc);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:21px;letter-spacing:.5px}header p{margin:5px 0 0;opacity:.85;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;
+box-shadow:0 2px 12px rgba(20,40,80,.04);margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-width:180px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+select,input,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+background:#fff;color:var(--ink);font:inherit;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--brand)}
+textarea{min-height:110px;resize:vertical}
+.btn{padding:9px 16px;border:1px solid var(--brand);border-radius:8px;background:var(--brand);
+color:#fff;font-size:13px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.gray{background:#fff;color:var(--ctrl);border-color:var(--line)}
+.tabs{display:flex;gap:6px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.tab{padding:10px 18px;border:0;background:none;color:var(--muted);font-size:14px;
+border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.pane{display:none}.pane.on{display:block}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.list{display:flex;flex-direction:column;gap:7px;max-height:640px;overflow:auto}
+.li{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;
+text-align:left;font-size:13px;line-height:1.4}
+.li:hover{border-color:var(--brand)}.li.on{border-color:var(--brand);background:#eef4ff}
+.li small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;
+background:#eef2f7;color:var(--ctrl);margin-left:4px}
+.tag.g{background:#e6f7f0;color:var(--good)}.tag.b{background:#eef4ff;color:var(--brand)}
+.tag.w{background:#fff5e6;color:var(--warn)}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:18px 0 8px;color:var(--muted)}
+.prompt{font-size:16px;line-height:1.8;background:#f7faff;border-left:3px solid var(--brand);
+padding:14px 16px;border-radius:0 8px 8px 0;margin-bottom:16px}
+.answer{background:#f3fbf7;border:1px solid #cceadb;border-radius:9px;padding:14px 16px;
+white-space:pre-wrap;line-height:1.8}
+.lock{background:#fff8ec;border:1px dashed #e8c98a;border-radius:9px;padding:14px 16px;color:#8a6516}
+.fb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pill{padding:3px 10px;border-radius:20px;
+font-size:12px;background:#e6f7f0;color:var(--good)}.pill.miss{background:#fdecec;color:var(--bad)}
+.muted{color:var(--muted);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+.kpi .v{font-size:26px;font-weight:700;line-height:1.2}.kpi .k{font-size:12px;color:var(--muted)}
+.verdict{padding:14px 16px;border-radius:9px;font-weight:600;line-height:1.7}
+.verdict.good{background:#e9f8f1;color:#0b7a55}.verdict.bad{background:#fdecec;color:#a92f2f}
+.verdict.warn{background:#fff6e6;color:#9a6610}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+margin-bottom:8px;cursor:pointer}.opt:hover{border-color:var(--brand)}
+.opt input{width:auto;margin-right:8px}
+.hidden{display:none}
+.notice{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>回廊 · 认知留存训练器</h1>
+  <p>不卖答案，卖「撤回 AI 之后你还记得什么」 — MVP · 两周对照实验版</p>
+</header>
+<div class="wrap">
+
+  <div class="card" id="sessionCard">
+    <div class="row">
+      <div class="grow"><label>学员 / 受训者姓名（同名同题库复用同一档案）</label><input id="name" placeholder="例如：小林 / 学员A01"></div>
+      <div class="grow"><label>实验分组</label><select id="grp">
+        <option value="recall_first">实验组 · 延迟答案 + 主动回忆</option>
+        <option value="direct_answer">对照组 · 直接给答案</option>
+      </select></div>
+      <div class="grow"><label>题库 / 首个场景</label><select id="domain"></select></div>
+      <div style="align-self:end"><button class="btn" id="enterBtn">进入训练</button></div>
+    </div>
+    <div class="notice">分组一旦进入即固定，用于两周对照。对照组模拟现有「拍照搜题 / 答疑助手」：进入即给答案；实验组必须先复述、预测或解释，经延迟后才拿到对照反馈。</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="train">① 学习训练</button>
+    <button class="tab" data-p="quiz">② 撤回测试（独立答题）</button>
+    <button class="tab" data-p="board">③ 留存看板 / 对照判定</button>
+  </div>
+
+  <!-- 训练 -->
+  <div class="pane on" id="pane-train">
+    <div class="grid">
+      <div class="card"><h2>知识点</h2><div class="list" id="trainList"></div></div>
+      <div class="card" id="learnCard"><div class="muted">先在左侧选择一个知识点。</div></div>
+    </div>
+  </div>
+
+  <!-- 撤回测试 -->
+  <div class="pane" id="pane-quiz">
+    <div class="grid">
+      <div class="card"><h2>已学知识点</h2><div class="list" id="quizList"></div></div>
+      <div class="card" id="quizCard">
+        <h2>撤回 AI 后的独立答题</h2>
+        <div class="muted">无提示、无解析、无答案，提交后也不反馈对错。结果只汇入留存看板。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 看板 -->
+  <div class="pane" id="pane-board">
+    <div class="card">
+      <div class="row">
+        <div class="grow"><label>题库</label><select id="boardDomain"></select></div>
+        <div style="align-self:end"><button class="btn" id="refreshBtn">刷新看板</button></div>
+        <div style="align-self:end"><button class="btn gray" id="resetBtn">清空实验数据</button></div>
+      </div>
+    </div>
+    <div class="split">
+      <div class="card" id="gRecall"></div>
+      <div class="card" id="gDirect"></div>
+    </div>
+    <div class="card" id="verdictBox"></div>
+    <div class="card"><h2>指标口径与周趋势</h2><div id="metricDef" class="muted"></div><div id="weekly"></div></div>
+    <div class="card">
+      <h2>家长视图 · 本周新增可独立完成的知识点</h2>
+      <div class="row"><div class="grow"><label>选择学员</label><select id="parentUser"></select></div></div>
+      <div id="parentBox" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let S = {uid:null, grp:null, domain:null, name:null, items:[], cur:null, timer:null};
+const api = async (path, opt) => {
+  const r = await fetch(path, opt);
+  return {status:r.status, data:await r.json()};
+};
+const post = (path, body) => api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function boot(){
+  const {data:c} = await api('/api/config');
+  for(const [k,v] of Object.entries(c.domains)){
+    $('#domain').add(new Option(v,k));
+    $('#boardDomain').add(new Option(v,k));
+  }
+  const saved = JSON.parse(localStorage.getItem('retention_session')||'null');
+  if(saved){Object.assign(S,saved);$('#name').value=S.name||'';$('#grp').value=S.grp||'recall_first';$('#domain').value=S.domain||'middle_school';}
+  await loadItems(); await loadBoard();
+}
+$('#enterBtn').onclick = async () => {
+  const name=$('#name').value.trim();
+  if(!name) return alert('请填写姓名');
+  const r = await post('/api/session',{name,grp:$('#grp').value,domain:$('#domain').value});
+  if(r.status!==200) return alert(r.data.error);
+  S.uid=r.data.user.id; S.grp=r.data.user.grp; S.domain=r.data.user.domain; S.name=name;
+  localStorage.setItem('retention_session',JSON.stringify({uid:S.uid,grp:S.grp,domain:S.domain,name:S.name}));
+  $('#sessionCard').style.borderColor='#0f9b6c';
+  await loadItems(); await loadBoard();
+};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');$('#pane-'+t.dataset.p).classList.add('on');
+  if(t.dataset.p==='board') loadBoard();
+  if(t.dataset.p==='quiz') renderQuizList();
+});
+
+async function loadItems(){
+  if(!S.uid) return;
+  const {data} = await api('/api/items?user_id='+S.uid);
+  S.items=data.items||[]; renderTrainList(); renderQuizList();
+}
+function statusTag(it){
+  if(it.quiz_done) return '<span class="tag g">已独立测</span>';
+  if(it.recall_done) return '<span class="tag b">已回忆</span>';
+  return '<span class="tag">未学</span>';
+}
+function renderTrainList(){
+  $('#trainList').innerHTML = S.items.map(it=>
+    `<button class="li ${S.cur===it.id?'on':''}" onclick="openLearn(${it.id})">
+      ${esc(it.concept)} ${statusTag(it)}</button>`).join('') || '<div class="muted">暂无知识点</div>';
+}
+async function openLearn(iid){
+  if(!S.uid) return alert('请先创建会话');
+  S.cur=iid; renderTrainList();
+  if(S.timer){clearInterval(S.timer);S.timer=null;}
+  const {data} = await api(`/api/learn?user_id=${S.uid}&item_id=${iid}`);
+  renderLearn(data);
+}
+function renderLearn(d){
+  const it=d.item||{};
+  if(!it.id){$('#learnCard').innerHTML='<div class="muted">'+esc(d.error||'无法加载')+'</div>';return;}
+  let h=`<h2>${esc(it.concept)} <span class="tag ${d.grp==='recall_first'?'g':''}">${esc(d.group_label||'')}</span></h2>
+    <div class="prompt">${esc(it.learn_prompt)}</div>`;
+  if(d.answer){
+    h+=`<h3>标准答案与对照</h3><div class="answer">${esc(d.answer)}</div>`;
+    if(d.feedback){
+      const f=d.feedback;
+      h+=`<h3>主动回忆的对照反馈（命中 ${f.hit_points.length} / ${f.hit_points.length+f.missed_points.length} 个要点）</h3>
+        <div class="fb">${f.hit_points.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}
+        ${f.missed_points.map(p=>`<span class="pill miss">漏：${esc(p)}</span>`).join('')}</div>
+        <div class="muted">你写下的复述：${esc(f.your_recall)}</div>`;
+    }
+    h+=`<div class="notice">${esc(d.hint)}</div>
+      <div style="margin-top:16px"><button class="btn ghost" onclick="goQuiz(${it.id})">进入撤回测试 →</button></div>`;
+  }else if(d.reveal_in>0){
+    h+=`<div class="lock">⏳ 回忆已封存，延迟给答案中：还需 <b id="cd">${d.reveal_in}</b> 秒。</div>
+      <div class="notice">${esc(d.hint)}</div>`;
+    let left=d.reveal_in;
+    S.timer=setInterval(()=>{left--;const el=$('#cd');if(el)el.textContent=Math.max(0,left);
+      if(left<=0){clearInterval(S.timer);S.timer=null;openLearn(it.id);}},1000);
+  }else{
+    h+=`<label>先写下你的复述 / 预测 / 解释（不看答案）</label>
+      <textarea id="recallText" placeholder="用自己的话说清楚：你认为会怎样、依据是什么，而不是等答案。"></textarea>
+      <div style="margin-top:10px"><button class="btn" id="recallBtn">提交回忆并封存</button></div>
+      <div class="notice">${esc(d.hint)}</div>`;
+  }
+  $('#learnCard').innerHTML=h;
+  const b=$('#recallBtn');
+  if(b) b.onclick=async()=>{
+    const text=$('#recallText').value.trim();
+    const r=await post('/api/recall',{user_id:S.uid,item_id:it.id,text});
+    if(r.status!==200) return alert(r.data.error);
+    await loadItems(); await openLearn(it.id);
+  };
+}
+function goQuiz(iid){
+  document.querySelector('.tab[data-p="quiz"]').click(); openQuiz(iid);
+}
+function renderQuizList(){
+  const arr=S.items.filter(i=>!i.quiz_done);
+  $('#quizList').innerHTML=arr.length?arr.map(it=>
+    `<button class="li" onclick="openQuiz(${it.id})">${esc(it.concept)}<small>变式题 · 撤回 AI</small></button>`).join('')
+    :'<div class="muted">已全部封存，或尚未学习任何知识点。</div>';
+}
+async function openQuiz(iid){
+  if(!S.uid) return alert('请先创建会话');
+  const {status,data}=await api(`/api/quiz?user_id=${S.uid}&item_id=${iid}`);
+  if(status!==200){$('#quizCard').innerHTML=`<h2>撤回 AI 后的独立答题</h2><div class="lock">${esc(data.error)}</div>`;return;}
+  const it=data.item;
+  $('#quizCard').innerHTML=`<h2>${esc(it.concept)}</h2>
+    <div class="prompt">${esc(it.quiz_stem)}</div>
+    <div id="opts">${it.quiz_options.map((o,i)=>`<label class="opt"><input type="radio" name="q" value="${i}">${esc(o)}</label>`).join('')}</div>
+    <button class="btn" id="qSubmit">提交并封存</button>
+    <div class="notice">${esc(data.rule)}</div>`;
+  $('#qSubmit').onclick=async()=>{
+    const v=document.querySelector('input[name=q]:checked');
+    if(!v) return alert('请选择一个选项');
+    const r=await post('/api/quiz',{user_id:S.uid,item_id:iid,choice:parseInt(v.value)});
+    if(r.status!==200) return alert(r.data.error);
+    $('#quizCard').innerHTML=`<h2>已封存</h2><div class="answer">${esc(r.data.hint)}</div>`;
+    await loadItems(); await loadBoard();
+  };
+}
+
+function gcard(g){
+  return `<h2>${esc(g.label)}</h2><div class="kpis">
+    <div class="kpi"><div class="v">${g.users}</div><div class="k">参与人数</div></div>
+    <div class="kpi"><div class="v">${g.exposed}</div><div class="k">已暴露知识点</div></div>
+    <div class="kpi"><div class="v">${g.independent_correct}</div><div class="k">撤回 AI 后独立答对</div></div>
+    <div class="kpi"><div class="v" style="color:${g.grp==='recall_first'?'#0f9b6c':'#7a8797'}">${(g.retention_rate*100).toFixed(1)}%</div><div class="k">独立答题留存率</div></div>
+    <div class="kpi"><div class="v">${g.avg_recall_hit==null?'—':(g.avg_recall_hit*100).toFixed(0)+'%'}</div><div class="k">平均回忆要点命中</div></div>
+  </div>`;
+}
+async function loadBoard(){
+  const dom=$('#boardDomain').value||'middle_school';
+  const {data:d}=await api('/api/dashboard?domain='+encodeURIComponent(dom));
+  if(d.error) return;
+  $('#gRecall').innerHTML=gcard(d.groups[0]);
+  $('#gDirect').innerHTML=gcard(d.groups[1]);
+  $('#verdictBox').innerHTML=`<h2>最小验证判定</h2>
+    <div class="verdict ${d.verdict_tone}">${esc(d.verdict)}</div>
+    <div class="row" style="margin-top:12px">
+      <div class="kpi"><div class="v">${d.diff>0?'+':''}${(d.diff*100).toFixed(1)}pp</div><div class="k">留存率差（实验 − 对照）</div></div>
+      <div class="kpi"><div class="v">${d.z==null?'—':d.z}</div><div class="k">双比例 z</div></div>
+      <div class="kpi"><div class="v">${d.p==null?'—':d.p}</div><div class="k">双侧 p 值</div></div>
+      <div class="kpi"><div class="v">${d.min_n}</div><div class="k">每组最少样本</div></div>
+    </div><div class="notice">判据沿用机会假设：若撤回 AI 后独立答题留存率不高于「直接给答案」组，产品即无意义。</div>`;
+  $('#metricDef').textContent=d.metric_def;
+  $('#weekly').innerHTML=d.weekly.length?`<table><tr><th>周</th><th>分组</th><th>新增可独立完成的知识点</th></tr>
+    ${d.weekly.map(w=>`<tr><td>${w.week}</td><td>${w.grp==='recall_first'?'实验组':'对照组'}</td><td>${w.new_mastered}</td></tr>`).join('')}</table>`
+    :'<div class="muted">暂无周数据，完成独立答题后才会出现。</div>';
+  const {data:us}=await api('/api/users?domain='+encodeURIComponent(dom));
+  $('#parentUser').innerHTML=(us.users||[]).map(u=>`<option value="${u.id}">${esc(u.name)}（${u.grp==='recall_first'?'实验组':'对照组'}）</option>`).join('')
+    ||'<option value="">暂无学员</option>';
+  await loadParent();
+}
+$('#refreshBtn').onclick=loadBoard;
+$('#boardDomain').onchange=loadBoard;
+$('#parentUser').onchange=loadParent;
+$('#resetBtn').onclick=async()=>{
+  if(!confirm('清空所有会话、回忆与答题数据？题库会保留。'))return;
+  await post('/api/reset',{}); localStorage.removeItem('retention_session');
+  S={uid:null,grp:null,domain:null,name:null,items:[],cur:null,timer:null};
+  $('#sessionCard').style.borderColor=''; $('#learnCard').innerHTML='<div class="muted">先在左侧选择一个知识点。</div>';
+  await loadBoard();
+};
+async function loadParent(){
+  const id=$('#parentUser').value;
+  if(!id){$('#parentBox').innerHTML='<div class="muted">暂无学员档案。</div>';return;}
+  const {data:p}=await api('/api/dashboard?user_id='+id);
+  $('#parentBox').innerHTML=`<div class="muted">${esc(p.note)} ｜ 周起始 ${p.week} ｜ 当前独立留存率 ${(p.retention_rate*100).toFixed(1)}%</div>
+    <h3>本周新增可独立完成的知识点</h3>
+    ${p.weekly_new_mastered.length?p.weekly_new_mastered.map(x=>`<span class="pill">${esc(x)}</span>`).join(' '):'<div class="muted">本周暂无新增，继续完成撤回测试。</div>'}
+    <h3>累计可独立完成</h3>
+    ${p.independent_mastered.length?p.independent_mastered.map(x=>`<span class="pill">${esc(x)}</span>`).join(' '):'<div class="muted">暂无</div>'}`;
+}
+boot();
+</script>
+</body>
+</html>
