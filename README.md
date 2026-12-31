@@ -1,7 +1,7 @@
 # 回廊 · 认知留存训练器（MVP）
 
 **在线阅读**：[GitHub](https://github.com/johboby/cognitive-retention-mvp) ｜ [Gitee](https://gitee.com/deepcy/cognitive-retention-mvp) ｜ [GitCode](https://gitcode.com/a313136031/cognitive-retention-mvp)
-**详细文档**：[docs/index.md](docs/index.md) ｜ [Wiki](https://github.com/johboby/cognitive-retention-mvp/wiki)
+**详细文档**：[docs/index.md](docs/index.md)
 
 
 > 卖「撤回 AI 之后你还记得什么」，不卖「当下答对」。
